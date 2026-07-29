@@ -1,0 +1,278 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+  @keyframes reconFadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .recon-animate {
+    opacity: 0;
+    animation: reconFadeUp 0.5s ease-out forwards;
+  }
+  .recon-animate:nth-of-type(1) { animation-delay: 0.05s; }
+  .recon-animate:nth-of-type(2) { animation-delay: 0.12s; }
+  .recon-animate:nth-of-type(3) { animation-delay: 0.19s; }
+  .recon-animate:nth-of-type(4) { animation-delay: 0.26s; }
+  .recon-animate:nth-of-type(5) { animation-delay: 0.33s; }
+  .recon-animate:nth-of-type(6) { animation-delay: 0.40s; }
+  .recon-animate:nth-of-type(7) { animation-delay: 0.47s; }
+
+  .recon-scanline {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--amber), transparent);
+    opacity: 0.5;
+    animation: reconScan 6s linear infinite;
+    pointer-events: none;
+    z-index: 40;
+  }
+  @keyframes reconScan {
+    0%   { top: 0%; }
+    100% { top: 100%; }
+  }
+
+  .recon-cursor::after {
+    content: "_";
+    color: var(--amber);
+    animation: reconBlink 1s step-start infinite;
+  }
+  @keyframes reconBlink {
+    50% { opacity: 0; }
+  }
+
+  .recon-chip {
+    display: inline-block;
+    font-family: monospace;
+    font-size: 0.7rem;
+    padding: 2px 8px;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    color: var(--ink-muted);
+    background: var(--panel-raised);
+  }
+
+  .recon-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    border-bottom: 1px solid var(--line);
+    padding: 0.55rem 0;
+    align-items: flex-start;
+  }
+  .recon-row:last-child { border-bottom: none; }
+  .recon-row dt {
+    color: var(--ink-muted);
+    white-space: nowrap;
+    padding-top: 2px;
+  }
+  .recon-row dd {
+    text-align: right;
+  }
+
+  #ai-summary-rendered h1, #ai-summary-rendered h2, #ai-summary-rendered h3 {
+    color: var(--amber);
+    font-family: inherit;
+    font-weight: 600;
+    margin-top: 1.2em;
+    margin-bottom: 0.5em;
+  }
+  #ai-summary-rendered h3 { font-size: 1.05rem; }
+  #ai-summary-rendered strong { color: var(--ink); font-weight: 700; }
+  #ai-summary-rendered ul, #ai-summary-rendered ol {
+    padding-left: 1.4em;
+    margin: 0.5em 0;
+  }
+  #ai-summary-rendered li { margin-bottom: 0.4em; }
+  #ai-summary-rendered code {
+    background: var(--panel-raised);
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 0.85em;
+  }
+  #ai-summary-rendered hr {
+    border-color: var(--line);
+    margin: 1.2em 0;
+  }
+  #ai-summary-rendered p { margin-bottom: 0.7em; }
+</style>
+
+<div class="recon-scanline"></div>
+
+<div class="flex items-start justify-between flex-wrap gap-4 mb-8 recon-animate">
+  <div>
+    <div class="eyebrow mb-3">case file &middot; closed</div>
+    <h1 class="font-display text-3xl font-semibold">{{ domain }}<span class="recon-cursor"></span></h1>
+    <p class="font-mono text-xs text-[var(--ink-muted)] mt-1">scanned {{ findings.scan_time_utc }}</p>
+  </div>
+  <div class="flex items-center gap-3">
+    <span class="stamp">authorized</span>
+    <a href="/scan/{{ scan_id }}/report.md" class="pill pill-unknown">&darr; markdown</a>
+  </div>
+</div>
+
+<section class="panel relative px-6 py-6 mb-8 recon-animate">
+  <span class="tab-corner">executive summary &mdash; ai</span>
+  <div id="ai-summary-rendered" class="prose prose-invert max-w-none text-[var(--ink)] font-sans leading-relaxed mt-2"></div>
+  <script id="ai-summary-raw" type="application/json">{{ ai_summary|tojson }}</script>
+</section>
+
+<div class="grid md:grid-cols-2 gap-6">
+
+  <section class="panel relative px-6 py-6 recon-animate">
+    <span class="tab-corner">whois</span>
+    <p class="text-xs text-[var(--ink-muted)] mt-2 mb-3">Who registered this domain, and when.</p>
+    <dl class="font-mono text-sm">
+      {% for k, v in findings.whois.items() %}
+      <div class="recon-row">
+        <dt>{{ k }}</dt>
+        {% if v is iterable and v is not string and v is not mapping %}
+          <dd class="flex flex-wrap gap-1.5 justify-end max-w-[65%]">
+            {% for item in v %}
+              <span class="recon-chip">{{ item.split(' ')[0] if ' ' in item else item }}</span>
+            {% endfor %}
+          </dd>
+        {% else %}
+          <dd class="break-all">{{ v if v is not none else "&mdash;" }}</dd>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </dl>
+  </section>
+
+  <section class="panel relative px-6 py-6 recon-animate">
+    <span class="tab-corner">dns posture</span>
+    <p class="text-xs text-[var(--ink-muted)] mt-2 mb-3">Whether someone could send fake emails pretending to be from this domain.</p>
+    <div class="font-mono text-sm">
+      <div class="recon-row">
+        <span class="text-[var(--ink-muted)]">SPF</span>
+        <span class="pill {{ 'pill-yes' if findings.dns.SPF.present else 'pill-no' }}">
+          {{ 'present' if findings.dns.SPF.present else 'missing' }}
+        </span>
+      </div>
+      <div class="recon-row">
+        <span class="text-[var(--ink-muted)]">DMARC</span>
+        <span class="pill {{ 'pill-yes' if findings.dns.DMARC.present else 'pill-no' }}">
+          {{ 'present' if findings.dns.DMARC.present else 'missing' }}
+        </span>
+      </div>
+      <div class="recon-row">
+        <span class="text-[var(--ink-muted)]">MX records</span>
+        <span>{{ findings.dns.MX|length }}</span>
+      </div>
+      <div class="recon-row">
+        <span class="text-[var(--ink-muted)]">A records</span>
+        <span>{{ findings.dns.A|length }}</span>
+      </div>
+    </div>
+  </section>
+
+  {% if findings.domain_extra %}
+  <section class="panel relative px-6 py-6 recon-animate">
+    <span class="tab-corner">ip, host & location</span>
+    <p class="text-xs text-[var(--ink-muted)] mt-2 mb-3">Where the site's server physically/logically sits, and who hosts it.</p>
+    <div class="font-mono text-sm">
+      <div class="recon-row">
+        <span class="text-[var(--ink-muted)]">resolved IP</span>
+        <span>{{ findings.domain_extra.resolved_ip or "&mdash;" }}</span>
+      </div>
+      {% if findings.domain_extra.geolocation and findings.domain_extra.geolocation.available %}
+      <div class="recon-row">
+        <span class="text-[var(--ink-muted)]">location</span>
+        <span>{{ findings.domain_extra.geolocation.city }}, {{ findings.domain_extra.geolocation.country }}</span>
+      </div>
+      <div class="recon-row">
+        <span class="text-[var(--ink-muted)]">ISP / org</span>
+        <span class="text-right">{{ findings.domain_extra.geolocation.isp }}</span>
+      </div>
+      {% endif %}
+      {% if findings.domain_extra.http %}
+      <div class="recon-row">
+        <span class="text-[var(--ink-muted)]">HTTP status</span>
+        <span>{{ findings.domain_extra.http.status_code or "&mdash;" }}</span>
+      </div>
+      <div class="recon-row">
+        <span class="text-[var(--ink-muted)]">server header</span>
+        <span>{{ findings.domain_extra.http.server_header or "not disclosed" }}</span>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="panel relative px-6 py-6 recon-animate">
+    <span class="tab-corner">subdomains &mdash; {{ findings.subdomains.count }}</span>
+    <p class="text-xs text-[var(--ink-muted)] mt-2 mb-3">Other addresses under this domain, found via public HTTPS certificate records.</p>
+    <div class="font-mono text-xs max-h-60 overflow-y-auto space-y-1">
+      {% for s in findings.subdomains.subdomains %}
+      <div class="border-b border-[var(--line)] py-1.5 text-[var(--ink-muted)]">{{ s }}</div>
+      {% else %}
+      <p class="text-[var(--ink-muted)]">none found</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="panel relative px-6 py-6 recon-animate">
+    <span class="tab-corner">breach lookup</span>
+    <p class="text-xs text-[var(--ink-muted)] mt-2 mb-3">Whether this domain has shown up in a known public data breach.</p>
+    <p class="font-mono text-sm text-[var(--ink-muted)] leading-relaxed">
+      status: <span class="text-[var(--ink)]">{{ findings.breach_findings.status }}</span><br>
+      {% if findings.breach_findings.reason %}{{ findings.breach_findings.reason }}{% endif %}
+      {% if findings.breach_findings.note %}{{ findings.breach_findings.note }}{% endif %}
+    </p>
+  </section>
+
+  <section class="panel relative px-6 py-6 md:col-span-2 recon-animate">
+    <span class="tab-corner">org social footprint</span>
+    <p class="text-xs text-[var(--ink-muted)] mt-2 mb-3">Email addresses this organization has published on its own site, and any matching GitHub org.</p>
+    <div class="font-mono text-sm space-y-3">
+      <div>
+        <span class="text-[var(--ink-muted)]">published emails ({{ findings.social_footprint.published_emails.count }})</span>
+        <div class="mt-2 flex flex-wrap gap-2">
+          {% for e in findings.social_footprint.published_emails.emails %}
+          <span class="pill pill-yes">{{ e }}</span>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="flex justify-between border-t border-[var(--line)] pt-3">
+        <span class="text-[var(--ink-muted)]">GitHub org ({{ findings.social_footprint.github_org.org_guess }})</span>
+        <span class="pill {{ 'pill-yes' if findings.social_footprint.github_org.found else 'pill-no' }}">
+          {{ 'found' if findings.social_footprint.github_org.found else 'not found' }}
+        </span>
+      </div>
+    </div>
+  </section>
+
+  {% if findings.email_footprint %}
+  <section class="panel relative px-6 py-6 md:col-span-2 recon-animate">
+    <span class="tab-corner">email footprint &mdash; {{ findings.email_footprint.email }}</span>
+    <p class="font-mono text-xs text-[var(--ink-muted)] mt-2 mb-4">
+      {{ findings.email_footprint.accounts_found }} of {{ findings.email_footprint.checkers_run }} checked platforms show a registered account.
+    </p>
+    <div class="grid sm:grid-cols-3 gap-3">
+      {% for r in findings.email_footprint.results %}
+      <div class="border border-[var(--line)] px-4 py-3">
+        <div class="flex items-center justify-between mb-1">
+          <span class="font-display text-sm font-semibold">{{ r.platform }}</span>
+          <span class="pill {{ 'pill-yes' if r.exists == true else ('pill-no' if r.exists == false else 'pill-unknown') }}">
+            {{ 'yes' if r.exists == true else ('no' if r.exists == false else '?') }}
+          </span>
+        </div>
+        <p class="text-xs text-[var(--ink-muted)] font-mono leading-snug">{{ r.detail }}</p>
+      </div>
+      {% endfor %}
+    </div>
+    <p class="text-xs text-[var(--ink-muted)] font-mono mt-4">{{ findings.email_footprint.note }}</p>
+  </section>
+  {% endif %}
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.0/marked.min.js"></script>
+<script>
+  const rawSummary = JSON.parse(document.getElementById('ai-summary-raw').textContent);
+  document.getElementById('ai-summary-rendered').innerHTML = marked.parse(rawSummary);
+</script>
+
+{% endblock %}

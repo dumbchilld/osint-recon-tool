@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="eyebrow mb-3">admin · registered operators</div>
+<h1 class="font-display text-3xl font-semibold mb-6">Users ({{ users|length }})</h1>
+
+<div class="panel relative px-6 py-6">
+  <span class="tab-corner">no password data is ever shown here</span>
+  <table class="w-full font-mono text-sm mt-4">
+    <thead>
+      <tr class="text-left text-[var(--ink-muted)] border-b border-[var(--line)]">
+        <th class="py-2">username</th>
+        <th class="py-2">email</th>
+        <th class="py-2">signed up (UTC)</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+      <tr class="border-b border-[var(--line)]">
+        <td class="py-2">{{ u.username }}</td>
+        <td class="py-2 text-[var(--ink-muted)]">{{ u.email or "—" }}</td>
+        <td class="py-2 text-[var(--ink-muted)]">{{ u.created_at }}</td>
+      </tr>
+      {% else %}
+      <tr><td class="py-4 text-[var(--ink-muted)]" colspan="3">No users yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}

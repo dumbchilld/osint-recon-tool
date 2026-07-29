@@ -1,0 +1,18 @@
+# Core scan modules
+python-whois==0.9.4
+dnspython==2.6.1
+requests==2.31.0
+beautifulsoup4==4.12.3
+pypdf==4.2.0
+exifread==3.0.0
+pillow>=11.1
+
+# AI risk summary (ai/summarizer.py uses Gemini's free tier)
+google-generativeai==0.8.3
+
+# Web app
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+jinja2==3.1.4
+python-multipart==0.0.9
+itsdangerous==2.2.0

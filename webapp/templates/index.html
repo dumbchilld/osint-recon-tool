@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="mb-12">
+  <div class="eyebrow mb-3">case file · new intake · signed in as {{ user }}</div>
+  <h1 class="font-display text-4xl md:text-5xl font-semibold tracking-tight leading-tight">
+    Passive recon,<br><span class="text-[var(--amber)]">on the record.</span>
+  </h1>
+  <p class="mt-4 text-[var(--ink-muted)] max-w-xl">
+    Enter a domain you own or have permission to check. We'll look up
+    who registered it, whether its email settings can be spoofed, where
+    it's hosted, what subdomains exist, and whether it's shown up in a
+    data breach before — all from public sources.
+    <a href="/about" class="text-[var(--amber)] hover:underline">Read what each check actually means →</a>
+  </p>
+</section>
+
+{% if error %}
+<div class="panel px-5 py-3 mb-6 border-l-4" style="border-left-color: var(--red)">
+  <p class="font-mono text-sm text-[var(--red)]">{{ error }}</p>
+</div>
+{% endif %}
+
+<form method="post" action="/scan" class="space-y-8">
+
+  <div class="panel relative px-6 py-6 mt-4">
+    <span class="tab-corner">01 — target</span>
+    <label class="block font-display font-semibold mb-2">Domain</label>
+    <p class="text-xs text-[var(--ink-muted)] mb-2">Just the domain name, no "https://" or "www." needed — e.g. <span class="font-mono">example.com</span>.</p>
+    <input name="domain" type="text" required placeholder="example.com"
+      class="w-full bg-[var(--panel-raised)] border border-[var(--line)] px-4 py-3 font-mono text-sm
+             focus:outline-none focus:border-[var(--amber)] placeholder:text-[var(--ink-muted)]">
+
+    <div class="mt-5 flex items-start gap-3">
+      <span class="pill pill-unknown mt-1">consent</span>
+      <p class="text-sm text-[var(--ink-muted)]">{{ consent_domain }}</p>
+    </div>
+    <input name="domain_confirm" type="text" required placeholder="Type {{ phrase }} to authorize this domain scan"
+      class="mt-3 w-full bg-[var(--panel-raised)] border border-[var(--line)] px-4 py-3 font-mono text-sm
+             focus:outline-none focus:border-[var(--amber)] placeholder:text-[var(--ink-muted)]">
+  </div>
+
+  <div class="panel relative px-6 py-6">
+    <span class="tab-corner">02 — email footprint (optional)</span>
+    <label class="block font-display font-semibold mb-2">Email address</label>
+    <p class="text-xs text-[var(--ink-muted)] mb-2">Only fill this in if you're checking your own email, or have the owner's permission — see <a href="/about" class="text-[var(--amber)] hover:underline">why this is separate</a>.</p>
+    <input name="email" type="email" placeholder="leave blank to skip this check"
+      class="w-full bg-[var(--panel-raised)] border border-[var(--line)] px-4 py-3 font-mono text-sm
+             focus:outline-none focus:border-[var(--amber)] placeholder:text-[var(--ink-muted)]">
+
+    <div class="mt-5 flex items-start gap-3">
+      <span class="pill pill-unknown mt-1">consent</span>
+      <p class="text-sm text-[var(--ink-muted)]">{{ consent_email }}</p>
+    </div>
+    <input name="email_confirm" type="text" placeholder="Type {{ phrase }} — required only if email is filled in"
+      class="mt-3 w-full bg-[var(--panel-raised)] border border-[var(--line)] px-4 py-3 font-mono text-sm
+             focus:outline-none focus:border-[var(--amber)] placeholder:text-[var(--ink-muted)]">
+  </div>
+
+  <button type="submit" class="btn-primary px-8 py-3.5 tracking-wide">Open case file →</button>
+</form>
+
+<section class="mt-16">
+  <div class="eyebrow mb-4">what we'll actually look up</div>
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+    <div class="panel px-5 py-4">
+      <div class="flex items-center gap-2 mb-2">
+        <span class="text-[var(--amber)] text-lg">◈</span>
+        <span class="font-display font-semibold text-sm">WHOIS + registrar</span>
+      </div>
+      <p class="text-xs text-[var(--ink-muted)]">Who registered the domain, when, and through which registrar.</p>
+    </div>
+
+    <div class="panel px-5 py-4">
+      <div class="flex items-center gap-2 mb-2">
+        <span class="text-[var(--amber)] text-lg">✉</span>
+        <span class="font-display font-semibold text-sm">DNS / SPF / DMARC</span>
+      </div>
+      <p class="text-xs text-[var(--ink-muted)]">Whether this domain's email can be spoofed, or is properly protected.</p>
+    </div>
+
+    <div class="panel px-5 py-4">
+      <div class="flex items-center gap-2 mb-2">
+        <span class="text-[var(--amber)] text-lg">◎</span>
+        <span class="font-display font-semibold text-sm">IP + geolocation</span>
+      </div>
+      <p class="text-xs text-[var(--ink-muted)]">Where the server physically lives, and what software it's running.</p>
+    </div>
+
+    <div class="panel px-5 py-4">
+      <div class="flex items-center gap-2 mb-2">
+        <span class="text-[var(--amber)] text-lg">⌗</span>
+        <span class="font-display font-semibold text-sm">Subdomains via crt.sh</span>
+      </div>
+      <p class="text-xs text-[var(--ink-muted)]">Other subdomains discovered from public SSL certificate records.</p>
+    </div>
+
+    <div class="panel px-5 py-4">
+      <div class="flex items-center gap-2 mb-2">
+        <span class="text-[var(--amber)] text-lg">▤</span>
+        <span class="font-display font-semibold text-sm">Doc/image metadata</span>
+      </div>
+      <p class="text-xs text-[var(--ink-muted)]">Hidden info — like author names or software used — left in public files.</p>
+    </div>
+
+    <div class="panel px-5 py-4">
+      <div class="flex items-center gap-2 mb-2">
+        <span class="text-[var(--amber)] text-lg">⚠</span>
+        <span class="font-display font-semibold text-sm">Breach history</span>
+      </div>
+      <p class="text-xs text-[var(--ink-muted)]">Whether this domain has shown up in known public data breaches.</p>
+    </div>
+
+    <div class="panel px-5 py-4">
+      <div class="flex items-center gap-2 mb-2">
+        <span class="text-[var(--amber)] text-lg">◫</span>
+        <span class="font-display font-semibold text-sm">Org social footprint</span>
+      </div>
+      <p class="text-xs text-[var(--ink-muted)]">Public social media and web presence tied to this organization.</p>
+    </div>
+
+    <div class="panel px-5 py-4">
+      <div class="flex items-center gap-2 mb-2">
+        <span class="text-[var(--amber)] text-lg">◉</span>
+        <span class="font-display font-semibold text-sm">Email account check</span>
+      </div>
+      <p class="text-xs text-[var(--ink-muted)]">Checks if a specific email has public accounts on Gravatar, GitHub, or Mozilla.</p>
+    </div>
+
+    <div class="panel px-5 py-4">
+      <div class="flex items-center gap-2 mb-2">
+        <span class="text-[var(--amber)] text-lg">✦</span>
+        <span class="font-display font-semibold text-sm">AI risk brief</span>
+      </div>
+      <p class="text-xs text-[var(--ink-muted)]">A plain-English AI summary of what the findings mean, and why it matters.</p>
+    </div>
+
+  </div>
+</section>
+{% endblock %}

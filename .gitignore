@@ -1,0 +1,7 @@
+venv/
+users.db
+reports/
+authorization_forms/
+__pycache__/
+*.pyc
+.env

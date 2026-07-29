@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="eyebrow mb-3">about this tool</div>
+<h1 class="font-display text-4xl font-semibold tracking-tight mb-4">What RECON/FILE actually does</h1>
+<p class="text-[var(--ink-muted)] max-w-2xl mb-12 leading-relaxed">
+  In plain terms: you give it a domain (like <span class="font-mono text-[var(--ink)]">example.com</span>),
+  and it looks up information about that domain that is <em>already public</em> —
+  the kind of thing anyone could find by hand, just automated and put in one
+  place. It never tries to break into anything, guess passwords, or access
+  private data.
+</p>
+
+<div class="grid md:grid-cols-2 gap-6 mb-12">
+
+  <div class="panel relative px-6 py-6">
+    <span class="tab-corner">who owns it?</span>
+    <h3 class="font-display font-semibold mb-2 mt-2">WHOIS lookup</h3>
+    <p class="text-sm text-[var(--ink-muted)] leading-relaxed">
+      Shows who registered the domain, which company manages it (the
+      "registrar"), and when it was created/expires — like a public
+      property record, but for a website's name.
+    </p>
+  </div>
+
+  <div class="panel relative px-6 py-6">
+    <span class="tab-corner">is email spoofable?</span>
+    <h3 class="font-display font-semibold mb-2 mt-2">DNS / SPF / DMARC</h3>
+    <p class="text-sm text-[var(--ink-muted)] leading-relaxed">
+      DNS records point a domain name to real servers. SPF and DMARC are
+      settings that stop other people from sending fake emails that look
+      like they're from that domain — if they're missing, that's a real
+      weakness, similar to a house with a broken lock.
+    </p>
+  </div>
+
+  <div class="panel relative px-6 py-6">
+    <span class="tab-corner">where does it live?</span>
+    <h3 class="font-display font-semibold mb-2 mt-2">IP & server info</h3>
+    <p class="text-sm text-[var(--ink-muted)] leading-relaxed">
+      Every website lives on a server with an IP address. We look up that
+      address's rough location and hosting provider, plus what web server
+      software answers — the same info your browser silently uses to
+      connect every time you visit a site.
+    </p>
+  </div>
+
+  <div class="panel relative px-6 py-6">
+    <span class="tab-corner">what else is out there?</span>
+    <h3 class="font-display font-semibold mb-2 mt-2">Subdomains</h3>
+    <p class="text-sm text-[var(--ink-muted)] leading-relaxed">
+      Big organizations often run many subdomains (like
+      <span class="font-mono">mail.example.com</span> or
+      <span class="font-mono">staging.example.com</span>) that aren't
+      linked from the main site. We find these via public certificate
+      logs — records that get created whenever a site sets up HTTPS.
+    </p>
+  </div>
+
+  <div class="panel relative px-6 py-6">
+    <span class="tab-corner">hidden in files?</span>
+    <h3 class="font-display font-semibold mb-2 mt-2">Document metadata</h3>
+    <p class="text-sm text-[var(--ink-muted)] leading-relaxed">
+      PDFs and images often carry hidden info — the software used to make
+      them, an author's name, sometimes even GPS coordinates for photos.
+      We check public files linked from the homepage for this.
+    </p>
+  </div>
+
+  <div class="panel relative px-6 py-6">
+    <span class="tab-corner">has this leaked before?</span>
+    <h3 class="font-display font-semibold mb-2 mt-2">Breach history</h3>
+    <p class="text-sm text-[var(--ink-muted)] leading-relaxed">
+      Checks Have I Been Pwned's records for whether this domain has
+      appeared in a known data breach before — a signal for how seriously
+      an organization has handled security in the past.
+    </p>
+  </div>
+
+</div>
+
+<div class="panel relative px-6 py-6 mb-12">
+  <span class="tab-corner">the sensitive one</span>
+  <h3 class="font-display font-semibold mb-2 mt-2">Email account footprint (optional, extra consent required)</h3>
+  <p class="text-sm text-[var(--ink-muted)] leading-relaxed max-w-3xl">
+    This is different from everything above — it checks whether a
+    <strong>specific email address</strong> has an account on a few
+    platforms (Gravatar, GitHub, Mozilla), using each platform's own
+    public "does this email already have an account" signal — the same
+    check that happens automatically when you type an email into a
+    sign-up form. Because this touches a real person rather than an
+    organization's infrastructure, the tool requires a second, separate
+    typed confirmation before it will run this check, and reminds you
+    that you need the person's permission (or it has to be your own
+    email) to use it.
+  </p>
+</div>
+
+<div class="panel relative px-6 py-6">
+  <span class="tab-corner">the rules</span>
+  <h3 class="font-display font-semibold mb-2 mt-2">Why the "type I CONFIRM" step exists</h3>
+  <p class="text-sm text-[var(--ink-muted)] leading-relaxed max-w-3xl">
+    Even though everything here is public information, running lots of
+    lookups against a domain you don't own or have permission to test
+    can still violate someone's terms of service or make them think
+    they're under attack. Every scan requires you to type an exact
+    confirmation phrase, and that confirmation gets logged with a
+    timestamp — so there's always a record of who authorized what, and
+    when.
+  </p>
+</div>
+
+{% endblock %}

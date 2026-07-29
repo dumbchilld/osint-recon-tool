@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="eyebrow mb-3">your case files</div>
+<h1 class="font-display text-4xl font-semibold tracking-tight mb-8">Scan history</h1>
+
+{% if scans %}
+<div class="space-y-4">
+  {% for s in scans %}
+  <a href="{% if s.status == 'done' %}/scan/{{ s.scan_id }}/report{% else %}/scan/{{ s.scan_id }}{% endif %}"
+     class="panel relative px-6 py-5 flex items-center justify-between gap-4 block hover:border-[var(--amber-dim)]">
+    <div>
+      <div class="font-display font-semibold text-lg">{{ s.domain }}</div>
+      <div class="font-mono text-xs text-[var(--ink-muted)] mt-1">{{ s.created_at }}</div>
+    </div>
+    <span class="pill {{ 'pill-yes' if s.status == 'done' else ('pill-no' if s.status == 'error' else 'pill-unknown') }}">
+      {{ s.status }}
+    </span>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="panel px-6 py-10 text-center">
+  <p class="text-[var(--ink-muted)]">No scans yet.</p>
+  <a href="/" class="btn-primary px-6 py-3 inline-block mt-4">Run your first scan &rarr;</a>
+</div>
+{% endif %}
+
+{% endblock %}

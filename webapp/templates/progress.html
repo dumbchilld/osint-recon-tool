@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+  .radar-wrap {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 2rem;
+  }
+  .radar-sweep {
+    transform-origin: 100px 100px;
+    animation: radar-spin 3s linear infinite;
+  }
+  @keyframes radar-spin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+  @keyframes ping-dot {
+    0%   { opacity: 1; r: 3; }
+    70%  { opacity: 0; r: 10; }
+    100% { opacity: 0; r: 10; }
+  }
+
+  .step-row-big {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 0.25rem;
+    border-bottom: 1px solid var(--line);
+    transition: opacity 0.3s ease;
+  }
+  .step-row-big:last-child { border-bottom: none; }
+  .step-row-big .icon-box {
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: 1px solid var(--line);
+    background: var(--panel-raised);
+    font-size: 1.1rem;
+  }
+  .step-row-big.done .icon-box {
+    border-color: var(--green);
+    box-shadow: 0 0 10px -1px rgba(95, 184, 122, 0.5);
+  }
+  .step-row-big .label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 1rem;
+    color: var(--ink-muted);
+  }
+  .step-row-big.done .label { color: var(--ink); }
+  .step-row-big .status-tag {
+    margin-left: auto;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  .step-row-big.done .status-tag { color: var(--green); }
+</style>
+
+<div class="eyebrow mb-3">case file &middot; scanning</div>
+<h1 class="font-display text-3xl font-semibold mb-1">{{ domain }}</h1>
+{% if email %}<p class="font-mono text-sm text-[var(--ink-muted)] mb-6">+ email footprint: {{ email }}</p>{% else %}<div class="mb-6"></div>{% endif %}
+
+<div class="panel relative px-6 py-8 overflow-hidden">
+  <span class="tab-corner">live feed</span>
+  <div class="scanline" id="scanline"></div>
+
+  <div class="radar-wrap">
+    <svg width="200" height="200" viewBox="0 0 200 200">
+      <circle cx="100" cy="100" r="90" fill="none" stroke="var(--line)" stroke-width="1"/>
+      <circle cx="100" cy="100" r="60" fill="none" stroke="var(--line)" stroke-width="1"/>
+      <circle cx="100" cy="100" r="30" fill="none" stroke="var(--line)" stroke-width="1"/>
+      <line x1="10" y1="100" x2="190" y2="100" stroke="var(--line)" stroke-width="1"/>
+      <line x1="100" y1="10" x2="100" y2="190" stroke="var(--line)" stroke-width="1"/>
+      <g class="radar-sweep">
+        <path d="M 100 100 L 100 10 A 90 90 0 0 1 163 37 Z" fill="var(--amber)" opacity="0.15"/>
+        <line x1="100" y1="100" x2="100" y2="10" stroke="var(--amber)" stroke-width="2"/>
+      </g>
+      <circle cx="100" cy="100" r="3" fill="var(--amber)"/>
+      <circle cx="140" cy="70" r="3" fill="var(--amber)">
+        <animate attributeName="r" values="3;10;3" dur="2s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="1;0;1" dur="2s" repeatCount="indefinite"/>
+      </circle>
+    </svg>
+  </div>
+
+  <ul id="steps" class="relative z-10">
+    {# populated by JS #}
+  </ul>
+  <p id="error-msg" class="hidden mt-6 font-mono text-sm text-[var(--red)]"></p>
+</div>
+
+<script>
+  const scanId = "{{ scan_id }}";
+  const stepsEl = document.getElementById("steps");
+  const scanlineEl = document.getElementById("scanline");
+  const errorEl = document.getElementById("error-msg");
+
+  const iconMap = [
+    { match: /whois/i, icon: "&#9670;" },
+    { match: /dns|spf|dmarc/i, icon: "&#9993;" },
+    { match: /ip|geoloc|fingerprint/i, icon: "&#9678;" },
+    { match: /subdomain/i, icon: "&#8981;" },
+    { match: /document|image|metadata/i, icon: "&#9636;" },
+    { match: /breach/i, icon: "&#9888;" },
+    { match: /social/i, icon: "&#9723;" },
+    { match: /ai|risk|summary/i, icon: "&#10022;" },
+  ];
+  function iconFor(label) {
+    const found = iconMap.find(m => m.match.test(label));
+    return found ? found.icon : "&#9679;";
+  }
+
+  async function poll() {
+    const res = await fetch(`/api/scan/${scanId}/status`);
+    const data = await res.json();
+    stepsEl.innerHTML = data.steps.map(s => `
+      <li class="step-row-big ${s.done ? 'done' : ''}">
+        <span class="icon-box">${iconFor(s.label)}</span>
+        <span class="label">${s.label}</span>
+        <span class="status-tag">${s.done ? 'done' : 'pending'}</span>
+      </li>
+    `).join("");
+    if (data.status === "done") {
+      scanlineEl.style.display = "none";
+      window.location.href = `/scan/${scanId}/report`;
+      return;
+    }
+    if (data.status === "error") {
+      scanlineEl.style.display = "none";
+      errorEl.textContent = "Scan failed: " + data.error;
+      errorEl.classList.remove("hidden");
+      return;
+    }
+    setTimeout(poll, 1200);
+  }
+  poll();
+</script>
+{% endblock %}

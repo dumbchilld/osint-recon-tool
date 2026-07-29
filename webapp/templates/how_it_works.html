@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="eyebrow mb-3">the pipeline</div>
+<h1 class="font-display text-4xl font-semibold tracking-tight mb-4">How a scan actually runs</h1>
+<p class="text-[var(--ink-muted)] max-w-2xl mb-12 leading-relaxed">
+  Every case file goes through the same five stages, in order. Nothing runs
+  until you've explicitly authorized it.
+</p>
+
+<div class="space-y-6 max-w-3xl">
+
+  <div class="panel relative px-6 py-6 flex gap-5 items-start">
+    <div class="font-display text-2xl font-bold text-[var(--amber)] w-10 shrink-0">01</div>
+    <div>
+      <h3 class="font-display font-semibold mb-2">You enter a target</h3>
+      <p class="text-sm text-[var(--ink-muted)] leading-relaxed">
+        Type in a domain (and optionally an email) you own or have permission to check.
+        No scan can be queued without this.
+      </p>
+    </div>
+  </div>
+
+  <div class="panel relative px-6 py-6 flex gap-5 items-start">
+    <div class="font-display text-2xl font-bold text-[var(--amber)] w-10 shrink-0">02</div>
+    <div>
+      <h3 class="font-display font-semibold mb-2">You type the authorization phrase</h3>
+      <p class="text-sm text-[var(--ink-muted)] leading-relaxed">
+        A separate, explicit consent step for the domain, and another one if
+        you're also checking an email. This gets logged with a timestamp before
+        anything runs.
+      </p>
+    </div>
+  </div>
+
+  <div class="panel relative px-6 py-6 flex gap-5 items-start">
+    <div class="font-display text-2xl font-bold text-[var(--amber)] w-10 shrink-0">03</div>
+    <div>
+      <h3 class="font-display font-semibold mb-2">The modules run in parallel</h3>
+      <p class="text-sm text-[var(--ink-muted)] leading-relaxed">
+        WHOIS, DNS/SPF/DMARC, subdomain enumeration, IP/geolocation, document
+        metadata, breach history, and social footprint checks all query public
+        sources at the same time.
+      </p>
+    </div>
+  </div>
+
+  <div class="panel relative px-6 py-6 flex gap-5 items-start">
+    <div class="font-display text-2xl font-bold text-[var(--amber)] w-10 shrink-0">04</div>
+    <div>
+      <h3 class="font-display font-semibold mb-2">Findings get merged</h3>
+      <p class="text-sm text-[var(--ink-muted)] leading-relaxed">
+        Every module's output is combined into one findings record, and sent
+        to an AI model to generate a plain-English executive summary of the risks.
+      </p>
+    </div>
+  </div>
+
+  <div class="panel relative px-6 py-6 flex gap-5 items-start">
+    <div class="font-display text-2xl font-bold text-[var(--amber)] w-10 shrink-0">05</div>
+    <div>
+      <h3 class="font-display font-semibold mb-2">Your case file is ready</h3>
+      <p class="text-sm text-[var(--ink-muted)] leading-relaxed">
+        The full report renders in the browser, and can also be downloaded as
+        Markdown for record-keeping.
+      </p>
+    </div>
+  </div>
+
+</div>
+
+<div class="mt-12">
+  <a href="/" class="btn-primary px-8 py-3.5 inline-block tracking-wide">Run a scan &rarr;</a>
+</div>
+
+{% endblock %}

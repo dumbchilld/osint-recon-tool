@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Case File // OSINT Recon{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/static/css/theme.css">
+</head>
+<body class="min-h-screen">
+  <header class="border-b border-[var(--line)]">
+    <div class="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
+      <a href="/" class="flex items-center gap-3">
+        <span class="logo-badge">&#9670;</span>
+        <span class="font-display font-semibold tracking-tight text-lg">RECON<span class="text-[var(--amber)]">/</span>FILE</span>
+      </a>
+      <nav class="flex items-center gap-3 font-mono flex-wrap">
+        <a href="/how-it-works" class="nav-link">how it works</a>
+        <a href="/about" class="nav-link">about</a>
+        {% if request.session.get('username') %}
+        <a href="/history" class="nav-link">history</a>
+        <span class="nav-operator">operator: <span class="text-[var(--ink)]">{{ request.session.get('username') }}</span></span>
+        <a href="/logout" class="nav-link nav-link-danger">log out</a>
+        {% else %}
+        <a href="/login" class="nav-link">log in</a>
+        <a href="/signup" class="btn-primary px-4 py-2">sign up</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+  <main class="max-w-5xl mx-auto px-6 py-10">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="max-w-5xl mx-auto px-6 py-10 text-xs font-mono text-[var(--ink-muted)]">
+    For educational / authorized-assessment use only. Every scan is logged with a timestamp and confirmed scope.
+    &middot; <a href="/about" class="hover:text-[var(--amber)]">what this tool does</a>
+  </footer>
+</body>
+</html>

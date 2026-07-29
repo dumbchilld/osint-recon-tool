@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="max-w-md mx-auto">
+  <div class="auth-card panel relative px-8 py-9">
+    <span class="tab-corner">access · sign in</span>
+
+    <div class="boot-line mb-4">&gt; initializing session_</div>
+
+    <h1 class="font-display text-2xl font-semibold mb-1">Operator sign in</h1>
+    <p class="text-sm text-[var(--ink-muted)] mb-6">Case files are tied to your account — sign in to start a scan.</p>
+
+    {% if error %}
+    <div class="mb-5 px-4 py-2.5 border-l-4 font-mono text-sm text-[var(--red)]" style="border-left-color: var(--red); background: rgba(226,84,59,0.08)">
+      {{ error }}
+    </div>
+    {% endif %}
+
+    <form method="post" action="/login" class="space-y-4">
+      <div>
+        <label class="block font-mono text-xs text-[var(--ink-muted)] mb-1">username</label>
+        <input name="username" type="text" required autofocus
+          class="field-focus-ring w-full bg-[var(--panel-raised)] border border-[var(--line)] px-4 py-3 font-mono text-sm focus:outline-none">
+      </div>
+      <div>
+        <label class="block font-mono text-xs text-[var(--ink-muted)] mb-1">password</label>
+        <input name="password" type="password" required
+          class="field-focus-ring w-full bg-[var(--panel-raised)] border border-[var(--line)] px-4 py-3 font-mono text-sm focus:outline-none">
+      </div>
+      <button type="submit" class="btn-primary w-full py-3 mt-2">Sign in →</button>
+    </form>
+
+    <p class="text-sm text-[var(--ink-muted)] mt-6">
+      No account yet? <a href="/signup" class="text-[var(--amber)] hover:underline">Create one</a>
+    </p>
+  </div>
+</div>
+
+{% endblock %}
