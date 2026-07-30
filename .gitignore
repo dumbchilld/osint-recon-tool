@@ -5,3 +5,4 @@ authorization_forms/
 __pycache__/
 *.pyc
 .env
+holehe_*_results.csv
