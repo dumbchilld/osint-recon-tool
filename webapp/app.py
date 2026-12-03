@@ -209,7 +209,7 @@ def run_pipeline(scan_id: str) -> None:
 
         try:
             ai_summary = summarize(findings)
-        except RuntimeError as e:
+        except Exception as e:
             ai_summary = f"*(AI summary unavailable — {e})*"
         _mark_done(scan_id, "AI risk summary")
 
